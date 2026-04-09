@@ -44,7 +44,6 @@ public abstract class ContainerMovable extends MovableShape{
                 this.getShape().setFill(((CustomizerMovable) MovableShape.getFirstFocusedMovable()).getPaintEdit());
                 this.items.removeIf(movableShape -> movableShape.getType() == MovableType.CUSTOMIZER);
                 this.items.add(MovableShape.getFirstFocusedMovable());
-                MovableShape.getFirstFocusedMovable().getShape().toBack();
                 GamePanes.MAIN.getPane().getChildren().remove(MovableShape.getFirstFocusedMovable().getShape());
                 MovableShape.getFirstFocusedMovable().getShape().setMouseTransparent(false);
                 MovableShape.removeFirstFocusedMovable();
@@ -129,7 +128,6 @@ public abstract class ContainerMovable extends MovableShape{
                     GamePanes.MAIN.getPane().setCursor(Cursor.OPEN_HAND);
                 }
             }else{
-                MovableShape.getFirstFocusedMovable().getShape().toBack();
                 GamePanes.MAIN.getPane().getChildren().remove(MovableShape.getFirstFocusedMovable().getShape());
                 MovableShape.getFirstFocusedMovable().getShape().setMouseTransparent(false);
                 MovableShape.removeFirstFocusedMovable();

@@ -55,7 +55,6 @@ public class Cooker extends ClickableShape{
                         GamePanes.MAIN.getPane().setCursor(Cursor.DEFAULT);
                     }
                 }else{
-                    MovableShape.getFirstFocusedMovable().getShape().toBack();
                     GamePanes.MAIN.getPane().getChildren().remove(MovableShape.getFirstFocusedMovable().getShape());
                     MovableShape.getFirstFocusedMovable().getShape().setMouseTransparent(false);
                     MovableShape.removeFirstFocusedMovable();

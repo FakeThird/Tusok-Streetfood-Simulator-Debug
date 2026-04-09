@@ -23,13 +23,11 @@ public class Bin extends ClickableShape{
             if(!MovableShape.getFocusedMovables().isEmpty()){
                 if(MovableShape.getFirstFocusedMovable().getType() == MovableType.CONTAINER){
                     ((ContainerMovable) MovableShape.getFirstFocusedMovable()).getItems().forEach(targetMovable -> {
-                        targetMovable.getShape().toBack();
                         targetMovable.getShape().setMouseTransparent(false);
                         GamePanes.MAIN.getPane().getChildren().remove(targetMovable.getShape());
                     });
                 }
                 MovableShape.getFocusedMovables().forEach(movableShape -> {
-                    movableShape.getShape().toBack();
                     movableShape.getShape().setMouseTransparent(false);
                     GamePanes.MAIN.getPane().getChildren().remove(movableShape.getShape());
                 });

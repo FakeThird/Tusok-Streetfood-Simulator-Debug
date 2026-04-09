@@ -21,6 +21,10 @@ public class Order extends ClickableShape{
     private final AnimationTimer patienceTimer;
     private Customer customer;
 
+    private static Image img(String filename) {
+        return new Image(Order.class.getResourceAsStream("/images/" + filename));
+    }
+
     public ArrayList<Shape> getDetails(){
         return this.details;
     }
@@ -60,43 +64,42 @@ public class Order extends ClickableShape{
                     case FISHBALL:
                         itemShape.setWidth(23);
                         itemShape.setHeight(23);
-                        itemShape.setFill(new ImagePattern(new Image("C:\\Users\\neyro\\Documents\\Projects\\Personal\\Programs\\Tusok\\src\\main\\resources\\com\\github\\iskwipi\\tusok\\Fishball Detail.png")));
+                        itemShape.setFill(new ImagePattern(img("Fishball Detail.png")));
                         break;
                     case KIKIAM:
                         itemShape.setWidth(23);
                         itemShape.setHeight(23);
-                        itemShape.setFill(new ImagePattern(new Image("C:\\Users\\neyro\\Documents\\Projects\\Personal\\Programs\\Tusok\\src\\main\\resources\\com\\github\\iskwipi\\tusok\\Kikiam Detail.png")));
+                        itemShape.setFill(new ImagePattern(img("Kikiam Detail.png")));
                         break;
                     case SWEET_SAUCE:
                         itemShape.setWidth(83);
                         itemShape.setHeight(31);
-                        itemShape.setFill(new ImagePattern(new Image("C:\\Users\\neyro\\Documents\\Projects\\Personal\\Programs\\Tusok\\src\\main\\resources\\com\\github\\iskwipi\\tusok\\Sweet.png")));
+                        itemShape.setFill(new ImagePattern(img("Sweet.png")));
                         break;
                     case SPICY_SAUCE:
                         itemShape.setWidth(83);
                         itemShape.setHeight(31);
-                        itemShape.setFill(new ImagePattern(new Image("C:\\Users\\neyro\\Documents\\Projects\\Personal\\Programs\\Tusok\\src\\main\\resources\\com\\github\\iskwipi\\tusok\\Spicy.png")));
+                        itemShape.setFill(new ImagePattern(img("Spicy.png")));
                         break;
-
                 }
                 itemShape.setTranslateX(originalX + detailsX);
                 itemShape.setTranslateY(originalY + detailsY);
                 itemShape.setMouseTransparent(true);
                 this.details.add(itemShape);
                 if(i < MovableName.FOOD_ITEMS.ordinal()){
-                    Rectangle multiply = new Rectangle(18, 23, new ImagePattern(new Image("C:\\Users\\neyro\\Documents\\Projects\\Personal\\Programs\\Tusok\\src\\main\\resources\\com\\github\\iskwipi\\tusok\\Multiplication Symbol.png")));
+                    Rectangle multiply = new Rectangle(18, 23, new ImagePattern(img("Multiplication Symbol.png")));
                     multiply.setTranslateX(originalX + detailsX + itemShape.getWidth() + 10);
                     multiply.setTranslateY(originalY + detailsY);
                     multiply.setMouseTransparent(true);
                     this.details.add(multiply);
                     if(this.itemCounts[i] / 10 > 0){
-                        Rectangle num1 = new Rectangle(18, 23, new ImagePattern(new Image("C:\\Users\\neyro\\Documents\\Projects\\Personal\\Programs\\Tusok\\src\\main\\resources\\com\\github\\iskwipi\\tusok\\" + (this.itemCounts[i] / 10) + ".png")));
+                        Rectangle num1 = new Rectangle(18, 23, new ImagePattern(img("10.png")));
                         num1.setTranslateX(originalX + detailsX + itemShape.getWidth() + multiply.getWidth() + 13);
                         num1.setTranslateY(originalY + detailsY);
                         num1.setMouseTransparent(true);
                         this.details.add(num1);
                     }
-                    Rectangle num2 = new Rectangle(18, 23, new ImagePattern(new Image("C:\\Users\\neyro\\Documents\\Projects\\Personal\\Programs\\Tusok\\src\\main\\resources\\com\\github\\iskwipi\\tusok\\" + (this.itemCounts[i] % 10) + ".png")));
+                    Rectangle num2 = new Rectangle(18, 23, new ImagePattern(img((this.itemCounts[i] % 10) + ".png")));
                     if(this.itemCounts[i] / 10 > 0){
                         num2.setTranslateX(originalX + detailsX + itemShape.getWidth() + multiply.getWidth() + 23);
                     }else{
@@ -148,118 +151,104 @@ public class Order extends ClickableShape{
                             }
                         }
                         System.out.println("Points: " + points + "\nCash: " + 0 + "\n");
-                        patienceBackground.toBack();
                         GamePanes.MAIN.getPane().getChildren().remove(patienceBackground);
-                        patienceShape.toBack();
                         GamePanes.MAIN.getPane().getChildren().remove(patienceShape);
-                        details.forEach(shape -> {
-                            shape.toBack();
-                            GamePanes.MAIN.getPane().getChildren().remove(shape);
-                        });
-                        customer.getShape().toBack();
+                        details.forEach(shape -> GamePanes.MAIN.getPane().getChildren().remove(shape));
                         GamePanes.MAIN.getPane().getChildren().remove(customer.getShape());
-                        getShape().toBack();
                         GamePanes.MAIN.getPane().getChildren().remove(getShape());
                         CustomerGenerator.setCustomerX(customer.getOriginalX());
                         CustomerGenerator.generateCustomer();
+                        }
+
                     }
-
                 }
-            }
-        };
-        this.patienceTimer.start();
-        this.makeClickable();
-        this.getShape().setOnMouseEntered(mouseEvent -> {
-            if(MovableShape.getFocusedMovables().isEmpty()){
-                GamePanes.MAIN.getPane().setCursor(Cursor.DEFAULT);
-            }
-        });
-    }
+            };
+            this.patienceTimer.start();
+            this.makeClickable();
+            this.getShape().setOnMouseEntered(mouseEvent -> {
+                if(MovableShape.getFocusedMovables().isEmpty()){
+                    GamePanes.MAIN.getPane().setCursor(Cursor.DEFAULT);
+                }
+            });
+        }
 
-    @Override
-    public void makeClickable(){
-        this.getShape().setOnMousePressed(mouseEvent -> {
-            if(!MovableShape.getFocusedMovables().isEmpty()){
-                if(MovableShape.getFirstFocusedMovable().getType() == MovableType.CONTAINER){
-                    int points = 0;
-                    int cash = 0;
-                    if(((ContainerMovable) MovableShape.getFirstFocusedMovable()).getItems() != null){
-                        for(MovableShape targetMovable: ((ContainerMovable) MovableShape.getFirstFocusedMovable()).getItems()){
-                            this.itemCounts[targetMovable.getName().ordinal()]--;
-                            if(this.itemCounts[targetMovable.getName().ordinal()] >= 0){
-                                if(targetMovable.getType() == MovableType.FOOD){
-                                    points += 20;
-                                    cash += 20;
-                                }else if(targetMovable.getType() == MovableType.UTENSIL){
-                                    points += 10;
-                                }else if(targetMovable.getType() == MovableType.CUSTOMIZER){
-                                    points += 30;
+        @Override
+        public void makeClickable(){
+            this.getShape().setOnMousePressed(mouseEvent -> {
+                if(!MovableShape.getFocusedMovables().isEmpty()){
+                    if(MovableShape.getFirstFocusedMovable().getType() == MovableType.CONTAINER){
+                        int points = 0;
+                        int cash = 0;
+                        if(((ContainerMovable) MovableShape.getFirstFocusedMovable()).getItems() != null){
+                            for(MovableShape targetMovable: ((ContainerMovable) MovableShape.getFirstFocusedMovable()).getItems()){
+                                this.itemCounts[targetMovable.getName().ordinal()]--;
+                                if(this.itemCounts[targetMovable.getName().ordinal()] >= 0){
+                                    if(targetMovable.getType() == MovableType.FOOD){
+                                        points += 20;
+                                        cash += 20;
+                                    }else if(targetMovable.getType() == MovableType.UTENSIL){
+                                        points += 10;
+                                    }else if(targetMovable.getType() == MovableType.CUSTOMIZER){
+                                        points += 30;
+                                    }
+                                }
+                                GamePanes.MAIN.getPane().getChildren().remove(targetMovable.getShape());
+                            }
+                        }
+                        for(int i = 0; i < this.itemCounts.length; i++){
+                            if(this.itemCounts[i] < 0){
+                                if(i < MovableName.FOOD_ITEMS.ordinal()){
+                                    cash += 20 * this.itemCounts[i];
+                                }else if(i < MovableName.NON_FOOD_ITEMS.ordinal()){
+                                    cash += 10 * this.itemCounts[i];
+                                }else if(i < MovableName.CUSTOMIZERS.ordinal()){
+                                    cash += 15 * this.itemCounts[i];
+                                }
+                            }else{
+                                if(i < MovableName.FOOD_ITEMS.ordinal()){
+                                    points -= 10 * this.itemCounts[i];
+                                }else if(i < MovableName.NON_FOOD_ITEMS.ordinal()){
+                                    points -= 5 * this.itemCounts[i];
+                                }else if(i < MovableName.CUSTOMIZERS.ordinal()){
+                                    points -= 15 * this.itemCounts[i];
                                 }
                             }
-                            targetMovable.getShape().toBack();
-                            GamePanes.MAIN.getPane().getChildren().remove(targetMovable.getShape());
                         }
-                    }
-                    for(int i = 0; i < this.itemCounts.length; i++){
-                        if(this.itemCounts[i] < 0){
-                            if(i < MovableName.FOOD_ITEMS.ordinal()){
-                                cash += 20 * this.itemCounts[i];
-                            }else if(i < MovableName.NON_FOOD_ITEMS.ordinal()){
-                                cash += 10 * this.itemCounts[i];
-                            }else if(i < MovableName.CUSTOMIZERS.ordinal()){
-                                cash += 15 * this.itemCounts[i];
-                            }
-                        }else{
-                            if(i < MovableName.FOOD_ITEMS.ordinal()){
-                                points -= 10 * this.itemCounts[i];
-                            }else if(i < MovableName.NON_FOOD_ITEMS.ordinal()){
-                                points -= 5 * this.itemCounts[i];
-                            }else if(i < MovableName.CUSTOMIZERS.ordinal()){
-                                points -= 15 * this.itemCounts[i];
-                            }
+                        System.out.println("Points: " + points + "\nCash: " + cash + "\n");
+                        GamePanes.MAIN.getPane().getChildren().remove(MovableShape.getFirstFocusedMovable().getShape());
+                        this.patienceTimer.stop();
+                        GamePanes.MAIN.getPane().getChildren().remove(patienceBackground);
+                        GamePanes.MAIN.getPane().getChildren().remove(this.patienceShape);
+                        this.details.forEach(shape -> {
+                            GamePanes.MAIN.getPane().getChildren().remove(shape);
+                        });
+                        GamePanes.MAIN.getPane().getChildren().remove(this.customer.getShape());
+                        GamePanes.MAIN.getPane().getChildren().remove(this.getShape());
+                        CustomerGenerator.setCustomerX(this.customer.getOriginalX());
+                        CustomerGenerator.generateCustomer();
+                        MovableShape.getFirstFocusedMovable().getShape().setMouseTransparent(false);
+                        MovableShape.removeFirstFocusedMovable();
+                    }else if(MovableShape.getFirstFocusedMovable().getOriginalX() != 0 &&
+                            MovableShape.getFirstFocusedMovable().getOriginalY() != 0){
+                        if(MovableShape.getFirstFocusedMovable().getType() == MovableType.FOOD){
+                            ((FoodMovable) MovableShape.getFirstFocusedMovable()).getTimer().start();
                         }
-                    }
-                    System.out.println("Points: " + points + "\nCash: " + cash + "\n");
-                    MovableShape.getFirstFocusedMovable().getShape().toBack();
-                    GamePanes.MAIN.getPane().getChildren().remove(MovableShape.getFirstFocusedMovable().getShape());
-                    this.patienceTimer.stop();
-                    patienceBackground.toBack();
-                    GamePanes.MAIN.getPane().getChildren().remove(patienceBackground);
-                    this.patienceShape.toBack();
-                    GamePanes.MAIN.getPane().getChildren().remove(this.patienceShape);
-                    this.details.forEach(shape -> {
-                        shape.toBack();
-                        GamePanes.MAIN.getPane().getChildren().remove(shape);
-                    });
-                    this.customer.getShape().toBack();
-                    GamePanes.MAIN.getPane().getChildren().remove(this.customer.getShape());
-                    this.getShape().toBack();
-                    GamePanes.MAIN.getPane().getChildren().remove(this.getShape());
-                    CustomerGenerator.setCustomerX(this.customer.getOriginalX());
-                    CustomerGenerator.generateCustomer();
-                    MovableShape.getFirstFocusedMovable().getShape().setMouseTransparent(false);
-                    MovableShape.removeFirstFocusedMovable();
-                }else if(MovableShape.getFirstFocusedMovable().getOriginalX() != 0 &&
-                        MovableShape.getFirstFocusedMovable().getOriginalY() != 0){
-                    if(MovableShape.getFirstFocusedMovable().getType() == MovableType.FOOD){
-                        ((FoodMovable) MovableShape.getFirstFocusedMovable()).getTimer().start();
-                    }
-                    MovableShape.getFirstFocusedMovable().reset();
-                    MovableShape.getFirstFocusedMovable().getShape().setMouseTransparent(false);
-                    MovableShape.removeFirstFocusedMovable();
-                    if(MovableShape.getFocusedMovables().isEmpty()){
-                        GamePanes.MAIN.getPane().setCursor(Cursor.DEFAULT);
-                    }
-                }else{
-                    MovableShape.getFirstFocusedMovable().getShape().toBack();
-                    GamePanes.MAIN.getPane().getChildren().remove(MovableShape.getFirstFocusedMovable().getShape());
-                    MovableShape.getFirstFocusedMovable().getShape().setMouseTransparent(false);
-                    MovableShape.removeFirstFocusedMovable();
-                    if(MovableShape.getFocusedMovables().isEmpty()){
-                        GamePanes.MAIN.getPane().setCursor(Cursor.DEFAULT);
+                        MovableShape.getFirstFocusedMovable().reset();
+                        MovableShape.getFirstFocusedMovable().getShape().setMouseTransparent(false);
+                        MovableShape.removeFirstFocusedMovable();
+                        if(MovableShape.getFocusedMovables().isEmpty()){
+                            GamePanes.MAIN.getPane().setCursor(Cursor.DEFAULT);
+                        }
+                    }else{
+                        MovableShape.getFirstFocusedMovable().getShape().toBack();
+                        GamePanes.MAIN.getPane().getChildren().remove(MovableShape.getFirstFocusedMovable().getShape());
+                        MovableShape.getFirstFocusedMovable().getShape().setMouseTransparent(false);
+                        MovableShape.removeFirstFocusedMovable();
+                        if(MovableShape.getFocusedMovables().isEmpty()){
+                            GamePanes.MAIN.getPane().setCursor(Cursor.DEFAULT);
+                        }
                     }
                 }
-            }
-        });
+            });
+        }
     }
-}

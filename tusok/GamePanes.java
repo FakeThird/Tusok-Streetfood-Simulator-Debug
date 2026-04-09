@@ -15,7 +15,9 @@ public enum GamePanes{
                     ((ContainerMovable) MovableShape.getFirstFocusedMovable()).getItems().forEach(targetMovable -> targetMovable.getShape().toFront());
                 }
                 MovableShape.getFocusedMovables().forEach(movableShape -> {
-                    movableShape.getShape().toFront();
+                    if (movableShape.getShape().getScene() != null) {
+                        movableShape.getShape().toFront();
+                    }
                     movableShape.moveShape(
                             mouseEvent.getSceneX(),
                             mouseEvent.getSceneY()
